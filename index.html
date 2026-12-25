@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Миглена Иванова · 3D Пространство — Морето, тишината и изкуството да живееш</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b0d18' stroke='%23f0c97a' stroke-width='3'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-size='26' fill='%23f0c97a'%3E%D0%9C%D0%98%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="Интерактивно 3D пространство без скрол за Миглена Иванова — 5 свързани художествени зони, 15 реални портрета, различни визуални ефекти и вграден български AI асистент BgGPT." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="bg_BG" />
+  <meta property="og:title" content="Миглена Иванова · 3D Пространство" />
+  <meta property="og:description" content="Разходи се в 5 свързани 3D зони с 15 реални кадъра, различни светлинни ефекти и BgGPT балонче." />
+  <meta property="og:url" content="https://deyan80.github.io/miglena-3d-world/" />
+  <meta property="og:image" content="https://deyan80.github.io/miglena-3d-world/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Миглена Иванова · 3D Пространство" />
+  <meta name="twitter:description" content="Интерактивно 3D пространство с 5 зони, 15 портрета и BgGPT." />
+  <meta name="twitter:image" content="https://deyan80.github.io/miglena-3d-world/og-preview.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #06070d;
+      --gold: #f0c97a;
+      --gold-soft: rgba(240, 201, 122, 0.28);
+      --glass: rgba(11, 13, 24, 0.62);
+      --glass-strong: rgba(10, 12, 22, 0.84);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f7f4ee;
+      --muted: rgba(247, 244, 238, 0.72);
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #canvas-wrap.dragging { cursor: grabbing; }
+    #canvas-wrap.pointer { cursor: pointer; }
+
+    /* Loading Veil */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: radial-gradient(circle at 50% 42%, #15182d 0%, #06070d 70%);
+      transition: opacity 0.85s ease, visibility 0.85s ease;
+    }
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .loader-monogram {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-family: var(--serif);
+      font-size: 26px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      box-shadow: 0 0 36px rgba(240, 201, 122, 0.25);
+    }
+    .loader-title {
+      font-family: var(--serif);
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      margin: 0;
+      text-transform: uppercase;
+    }
+    .loader-sub {
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0;
+    }
+    .loader-bar {
+      width: 220px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .loader-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #f0c97a, #fff0c8);
+      transition: width 0.25s ease;
+    }
+
+    /* Minimal Luxury HUD */
+    .hud-top-left {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px 10px 12px;
+      border-radius: 999px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      pointer-events: auto;
+    }
+    .hud-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-soft);
+      background: radial-gradient(circle at 35% 30%, rgba(240, 201, 122, 0.28), rgba(240, 201, 122, 0.04));
+      display: grid;
+      place-items: center;
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+    .hud-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .hud-name {
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+    .hud-zone {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .hud-top-right {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hud-pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.22s ease;
+    }
+    .hud-pill-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: translateY(-1px);
+    }
+    .hud-hint {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 14px;
+      letter-spacing: 0.02em;
+    }
+
+    /* Bottom Zone Dock */
+    .hud-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 999px;
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+      max-width: calc(100vw - 140px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .hud-dock::-webkit-scrollbar { display: none; }
+
+    .zone-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.24s ease;
+    }
+    .zone-btn .znum {
+      font-family: var(--serif);
+      font-size: 13px;
+      opacity: 0.7;
+    }
+    .zone-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .zone-btn.active {
+      color: #0b0d18;
+      background: linear-gradient(135deg, #f5d794 0%, #e0ae56 100%);
+      font-weight: 600;
+      box-shadow: 0 4px 18px rgba(240, 201, 122, 0.35);
+    }
+    .zone-btn.active .znum { opacity: 0.9; }
+
+    .dock-sep {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.14);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+    .dock-action {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.22s ease;
+    }
+    .dock-action:hover { border-color: var(--gold); color: var(--gold); }
+    .dock-action.on {
+      border-color: var(--gold);
+      background: rgba(240, 201, 122, 0.18);
+      color: var(--gold);
+    }
+
+    /* Hover Tooltip for 3D Photo */
+    #photo-tooltip {
+      position: fixed;
+      z-index: 25;
+      pointer-events: none;
+      padding: 8px 13px;
+      border-radius: 12px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--gold-soft);
+      font-size: 12px;
+      color: var(--text);
+      opacity: 0;
+      transform: translate(-50%, -120%);
+      transition: opacity 0.18s ease;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    #photo-tooltip.visible { opacity: 1; }
+    #photo-tooltip strong { color: var(--gold); font-weight: 600; }
+
+    /* High-Res Photo Lightbox */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(4, 5, 11, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+    #lightbox.open { opacity: 1; visibility: visible; }
+    .lb-card {
+      position: relative;
+      max-width: 980px;
+      width: 100%;
+      max-height: 88vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.9fr);
+      background: rgba(13, 16, 28, 0.94);
+      border: 1px solid rgba(240, 201, 122, 0.32);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7);
+    }
+    .lb-media {
+      background: #07080f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 86vh;
+      overflow: hidden;
+    }
+    .lb-media img {
+      width: 100%;
+      height: 100%;
+      max-height: 86vh;
+      object-fit: contain;
+      display: block;
+    }
+    .lb-info {
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .lb-zone {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .lb-title {
+      font-family: var(--serif);
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.15;
+      margin: 8px 0 12px;
+    }
+    .lb-desc {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--muted);
+      margin: 0;
+    }
+    .lb-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .lb-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: var(--sans);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .lb-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .lb-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(10, 12, 22, 0.78);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .lb-close:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* Links & Guide Modal */
+    #links-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(4, 5, 11, 0.78);
+      backdrop-filter: blur(16px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+    #links-modal.open { opacity: 1; visibility: visible; }
+    .modal-box {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      background: rgba(13, 16, 28, 0.95);
+      border: 1px solid rgba(240, 201, 122, 0.3);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+    }
+    .modal-box h2 {
+      font-family: var(--serif);
+      font-size: 28px;
+      margin: 0 0 8px;
+      color: var(--gold);
+    }
+    .modal-box p {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+    .link-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .ext-link {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .ext-link:hover {
+      border-color: var(--gold);
+      background: rgba(240, 201, 122, 0.1);
+      transform: translateY(-1px);
+    }
+    .ext-link strong { font-size: 13px; font-weight: 600; }
+    .ext-link span { font-size: 11px; color: var(--muted); }
+    .controls-list {
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 14px;
+      line-height: 1.7;
+    }
+    .controls-list b { color: var(--text); }
+
+    /* BgGPT Glowing Bubble & Drawer */
+    #bggpt-orb {
+      position: fixed;
+      right: 22px;
+      bottom: 20px;
+      z-index: 45;
+      appearance: none;
+      border: 1px solid rgba(240, 201, 122, 0.65);
+      border-radius: 999px;
+      padding: 11px 18px 11px 13px;
+      background: linear-gradient(135deg, rgba(25, 31, 56, 0.92), rgba(14, 17, 34, 0.95));
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 0 0 0 rgba(240, 201, 122, 0.45), 0 12px 32px rgba(0, 0, 0, 0.55);
+      animation: orbPulse 3.2s infinite;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+    #bggpt-orb:hover {
+      transform: translateY(-2px) scale(1.02);
+      border-color: #ffe3a3;
+    }
+    .orb-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff2c6, #e6b355 55%, #8f5c1a 100%);
+      box-shadow: 0 0 16px rgba(240, 201, 122, 0.8);
+      display: grid;
+      place-items: center;
+      color: #101320;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    @keyframes orbPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(240, 201, 122, 0.38), 0 12px 32px rgba(0, 0, 0, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(240, 201, 122, 0), 0 12px 36px rgba(240, 201, 122, 0.22); }
+    }
+
+    #bggpt-drawer {
+      position: fixed;
+      right: 22px;
+      bottom: 82px;
+      z-index: 50;
+      width: min(390px, calc(100vw - 32px));
+      height: min(520px, calc(100vh - 120px));
+      display: flex;
+      flex-direction: column;
+      border-radius: 24px;
+      background: rgba(11, 14, 26, 0.9);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(240, 201, 122, 0.34);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.68);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #bggpt-drawer.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .bg-head {
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(180deg, rgba(240, 201, 122, 0.12), transparent);
+    }
+    .bg-head-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .bg-head-title strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .bg-head-title span {
+      display: block;
+      font-size: 11px;
+      color: var(--gold);
+    }
+    #bggpt-close {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+    }
+    #bggpt-close:hover { border-color: var(--gold); color: var(--gold); }
+
+    #bggpt-log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      user-select: text;
+    }
+    .bg-msg {
+      max-width: 88%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .bg-msg p { margin: 0; }
+    .bg-msg small {
+      display: block;
+      margin-top: 5px;
+      font-size: 10px;
+      opacity: 0.65;
+    }
+    .bg-msg.ai {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+    }
+    .bg-msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #f1cb7d, #d8a249);
+      color: #0e101c;
+      font-weight: 500;
+    }
+    .bg-msg.typing {
+      display: inline-flex;
+      gap: 5px;
+      padding: 14px 16px;
+    }
+    .bg-msg.typing span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: bounce 1.1s infinite ease-in-out;
+    }
+    .bg-msg.typing span:nth-child(2) { animation-delay: 0.16s; }
+    .bg-msg.typing span:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+
+    #bggpt-chips {
+      padding: 0 14px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .bg-chip {
+      appearance: none;
+      border: 1px solid rgba(240, 201, 122, 0.3);
+      background: rgba(240, 201, 122, 0.08);
+      color: #f6e7c5;
+      font-family: var(--sans);
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .bg-chip:hover {
+      background: rgba(240, 201, 122, 0.2);
+      border-color: var(--gold);
+    }
+
+    #bggpt-form {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(6, 8, 16, 0.55);
+    }
+    #bggpt-input {
+      flex: 1;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      outline: none;
+    }
+    #bggpt-input:focus { border-color: var(--gold); }
+    #bggpt-send {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #f3ce82, #d8a249);
+      color: #0e101c;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    #bggpt-send:disabled { opacity: 0.45; cursor: wait; }
+    .bg-note {
+      margin: 0;
+      padding: 0 16px 10px;
+      font-size: 10px;
+      color: rgba(247, 244, 238, 0.48);
+      text-align: center;
+    }
+
+    @media (max-width: 860px) {
+      .hud-hint { display: none; }
+      .hud-dock {
+        left: 12px;
+        right: 12px;
+        transform: none;
+        bottom: 74px;
+        max-width: none;
+      }
+      .lb-card { grid-template-columns: 1fr; }
+      .lb-media { max-height: 46vh; }
+      .lb-info { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <div id="loader">
+    <div class="loader-monogram">МИ</div>
+    <h1 class="loader-title">Миглена Иванова</h1>
+    <p class="loader-sub">Морето, тишината и изкуството да живееш · 3D свят</p>
+    <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+  </div>
+
+  <div class="hud-top-left">
+    <div class="hud-badge">МИ</div>
+    <div class="hud-meta">
+      <div class="hud-name">Миглена Иванова</div>
+      <div class="hud-zone" id="hud-zone-label">01 · Златният атриум</div>
+    </div>
+  </div>
+
+  <div class="hud-top-right">
+    <div class="hud-hint">WASD / Стрелки · Плъзни за оглед · Кликни снимка</div>
+    <button class="hud-pill-btn" id="open-links" type="button">✦ Връзки и проекти</button>
+  </div>
+
+  <nav class="hud-dock" aria-label="Навигация между 3D зоните">
+    <button class="zone-btn active" data-zone="0" type="button"><span class="znum">01</span> Атриум</button>
+    <button class="zone-btn" data-zone="1" type="button"><span class="znum">02</span> Море</button>
+    <button class="zone-btn" data-zone="2" type="button"><span class="znum">03</span> Галерия</button>
+    <button class="zone-btn" data-zone="3" type="button"><span class="znum">04</span> Орбита 2027</button>
+    <button class="zone-btn" data-zone="4" type="button"><span class="znum">05</span> Светлина</button>
+    <div class="dock-sep"></div>
+    <button class="dock-action" id="btn-tour" type="button">▶ Авторазходка</button>
+    <button class="dock-action" id="btn-audio" type="button">♪ Звук</button>
+  </nav>
+
+  <div id="photo-tooltip"><strong>Кликни</strong> за пълен кадър</div>
+
+  <!-- Lightbox -->
+  <div id="lightbox" role="dialog" aria-modal="true" aria-label="Преглед на снимка">
+    <div class="lb-card">
+      <button class="lb-close" id="lb-close" type="button" aria-label="Затвори">×</button>
+      <div class="lb-media"><img id="lb-img" src="" alt="Миглена Иванова" /></div>
+      <div class="lb-info">
+        <div>
+          <div class="lb-zone" id="lb-zone"></div>
+          <h2 class="lb-title" id="lb-title"></h2>
+          <p class="lb-desc" id="lb-desc"></p>
+        </div>
+        <div class="lb-nav">
+          <button class="lb-btn" id="lb-prev" type="button">← Предишен</button>
+          <span id="lb-counter" style="font-size:12px;color:var(--muted);">1 / 15</span>
+          <button class="lb-btn" id="lb-next" type="button">Следващ →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Links & Guide Modal -->
+  <div id="links-modal" role="dialog" aria-modal="true" aria-label="Профили и проекти на Миглена Иванова">
+    <div class="modal-box">
+      <button class="lb-close" id="links-close" type="button" aria-label="Затвори">×</button>
+      <h2>Светът на Миглена Иванова</h2>
+      <p>Избрани профили и интерактивни дигитални проекти, вдъхновили това 3D пространство.</p>
+      <div class="link-grid">
+        <a class="ext-link" href="https://www.instagram.com/miglena534/" target="_blank" rel="noopener">
+          <strong>Instagram</strong><span>@miglena534</span>
+        </a>
+        <a class="ext-link" href="https://www.facebook.com/miglena.ivanova.712" target="_blank" rel="noopener">
+          <strong>Facebook</strong><span>Миглена Иванова</span>
+        </a>
+        <a class="ext-link" href="https://deyan80.github.io/miglena-igri-2027/" target="_blank" rel="noopener">
+          <strong>Календар 2027 + 12 игри</strong><span>Орбитален календар</span>
+        </a>
+        <a class="ext-link" href="https://deyan80.github.io/miglena-orbit/" target="_blank" rel="noopener">
+          <strong>Орбита</strong><span>От Кипър до Луната</span>
+        </a>
+        <a class="ext-link" href="https://deyan80.github.io/miglena-living-jewel/" target="_blank" rel="noopener">
+          <strong>Живото бижу</strong><span>Интерактивен портрет</span>
+        </a>
+        <a class="ext-link" href="https://deyan80.github.io/miglena-more/" target="_blank" rel="noopener">
+          <strong>Балончето край морето</strong><span>BgGPT разговор</span>
+        </a>
+      </div>
+      <div class="controls-list">
+        <b>Движение:</b> WASD или стрелки · <b>Оглед 360°:</b> плъзни с мишка или пръст ·
+        <b>Приближаване:</b> колелцето на мишката · <b>Полет между зони:</b> бутоните 01–05 долу ·
+        <b>Пълен кадър:</b> кликни върху всяка 3D снимка.
+      </div>
+    </div>
+  </div>
+
+  <!-- BgGPT Chat Bubble & Drawer -->
+  <button id="bggpt-orb" type="button" aria-expanded="false" aria-label="Отвори BgGPT чат">
+    <span class="orb-dot">BG</span>
+    <span>BgGPT · Миглена</span>
+  </button>
+
+  <aside id="bggpt-drawer" aria-label="BgGPT асистент">
+    <div class="bg-head">
+      <div class="bg-head-title">
+        <span class="orb-dot">BG</span>
+        <div>
+          <strong>BgGPT · 3D Гид</strong>
+          <span>Български изкуствен интелект</span>
+        </div>
+      </div>
+      <button id="bggpt-close" type="button" aria-label="Затвори чата">×</button>
+    </div>
+    <div id="bggpt-log" aria-live="polite">
+      <div class="bg-msg ai">
+        <p>Здравей! Добре дошъл в 3D пространството на Миглена Иванова. Попитай ме за нея, за Кипър, за стила ѝ или за петте зони около теб.</p>
+        <small>BgGPT · готов за разговор</small>
+      </div>
+    </div>
+    <div id="bggpt-chips"></div>
+    <form id="bggpt-form">
+      <input id="bggpt-input" type="text" maxlength="500" autocomplete="off" placeholder="Попитай BgGPT на български…" aria-label="Съобщение" />
+      <button id="bggpt-send" type="submit" aria-label="Изпрати">↑</button>
+    </form>
+    <p class="bg-note">Отговаря ИИ (BgGPT), не Миглена. Изолирана интеграция · Деян Динев.</p>
+  </aside>
+
+  <script src="bggpt-miglena-3d.js"></script>
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+    // ================= VERIFIED DATA: 5 ZONES & ALL 15 UNIQUE PHOTOS =================
+    const ZONES = [
+      {
+        id: 0,
+        code: "01",
+        name: "Златният атриум",
+        center: new THREE.Vector3(0, 0, 0),
+        camPos: new THREE.Vector3(0, 3.0, 12.8),
+        lookAt: new THREE.Vector3(0, 2.9, -2.0),
+        accent: 0xf0c97a,
+        hex: "#f0c97a"
+      },
+      {
+        id: 1,
+        code: "02",
+        name: "Морският хоризонт",
+        center: new THREE.Vector3(-30, 0, -24),
+        camPos: new THREE.Vector3(-23.5, 3.2, -13.5),
+        lookAt: new THREE.Vector3(-31.5, 2.6, -26.0),
+        accent: 0x38bdf8,
+        hex: "#38bdf8"
+      },
+      {
+        id: 2,
+        code: "03",
+        name: "Огледалната галерия",
+        center: new THREE.Vector3(30, 0, -24),
+        camPos: new THREE.Vector3(23.5, 3.1, -13.5),
+        lookAt: new THREE.Vector3(31.5, 2.8, -26.0),
+        accent: 0xf48fb1,
+        hex: "#f48fb1"
+      },
+      {
+        id: 3,
+        code: "04",
+        name: "Звездната орбита 2027",
+        center: new THREE.Vector3(0, 0, -56),
+        camPos: new THREE.Vector3(0, 3.8, -42.5),
+        lookAt: new THREE.Vector3(0, 3.4, -58.0),
+        accent: 0x818cf8,
+        hex: "#818cf8"
+      },
+      {
+        id: 4,
+        code: "05",
+        name: "Градината на светлината",
+        center: new THREE.Vector3(0, 0, 30),
+        camPos: new THREE.Vector3(0, 3.0, 18.0),
+        lookAt: new THREE.Vector3(0, 2.8, 32.0),
+        accent: 0xfb7185,
+        hex: "#fb7185"
+      }
+    ];
+
+    const PHOTOS = [
+      // Zone 0 — Златният атриум
+      {
+        file: "m13.jpg", zone: 0, aspect: 0.672,
+        title: "Живото бижу",
+        desc: "Златни отблясъци и усещане за празник — портретът, вдъхновил интерактивния проект „Живото бижу“."
+      },
+      {
+        file: "m02.jpg", zone: 0, aspect: 1.0,
+        title: "Естествена грация",
+        desc: "Свят, в който всеки миг носи естествена красота, хармония и спокойна светлина."
+      },
+      {
+        file: "m03.jpg", zone: 0, aspect: 0.56,
+        title: "Светлина и достойнство",
+        desc: "Бяла рокля със златни акценти — чистота на линията и изящество, което не остава незабелязано."
+      },
+
+      // Zone 1 — Морският хоризонт
+      {
+        file: "m10.jpg", zone: 1, aspect: 0.757,
+        title: "Кипър · Морски бриз",
+        desc: "Миглена живее близо до морето в Кипър — там, където утрото започва с гледка към безкрайната вода и дългите разходки край брега."
+      },
+      {
+        file: "m05.jpg", zone: 1, aspect: 0.58,
+        title: "Ритъмът на утрото",
+        desc: "„Не бързам за никъде — просто съм тук, с морето и с хубавите неща.“"
+      },
+      {
+        file: "m15.jpg", zone: 1, aspect: 0.71,
+        title: "Свобода и слънце",
+        desc: "Пътуванията и красивите мигове са голямата ѝ страст — начин да открива нови места и настроения."
+      },
+
+      // Zone 2 — Огледалната галерия
+      {
+        file: "m06.jpg", zone: 2, aspect: 0.67,
+        title: "От модна писта до удоволствие",
+        desc: "Преди години Миглена е работила като професионален модел — опит, дал ѝ усета за линия, движение и увереност пред обектива."
+      },
+      {
+        file: "m07.jpg", zone: 2, aspect: 0.672,
+        title: "Усет за линия и стил",
+        desc: "Днес тя помага на бутици да представят колекциите си предимно за приятелки и близки — вече като удоволствие за душата."
+      },
+      {
+        file: "m09.jpg", zone: 2, aspect: 0.718,
+        title: "Стил, който вдъхновява",
+        desc: "Изтънчен вкус, елегантност и уверено присъствие без напрежението на индустрията."
+      },
+
+      // Zone 3 — Звездната орбита 2027
+      {
+        file: "m12.jpg", zone: 3, aspect: 0.666,
+        title: "Орбита 2027 · Залез над хоризонта",
+        desc: "Вдъхновен от космическите ѝ проекти „Календар 2027“ и „Орбита“ — пътешествие от Кипър до звездите."
+      },
+      {
+        file: "m11.jpg", zone: 3, aspect: 0.784,
+        title: "Равновесие: пилатес и реформер",
+        desc: "Грижата за физическото и душевното равновесие е в центъра на дните ѝ — с пилатес и реформер тренировки."
+      },
+      {
+        file: "m01.jpg", zone: 3, aspect: 0.75,
+        title: "Светлина в погледа",
+        desc: "Живот, подреден около онова, което наистина има значение — лекота, енергия и присъствие."
+      },
+
+      // Zone 4 — Градината на светлината
+      {
+        file: "m04.jpg", zone: 4, aspect: 0.56,
+        title: "Грация във всяко движение",
+        desc: "Червен сатен и топла вечерна светлина — красота, която разказва своя собствена история."
+      },
+      {
+        file: "m08.jpg", zone: 4, aspect: 0.672,
+        title: "Излъчване, което остава",
+        desc: "Всяка снимка е глава от един спокоен, вдъхновен и осъзнат свят."
+      },
+      {
+        file: "m14.jpg", zone: 4, aspect: 0.767,
+        title: "Живея, мечтая, обичам",
+        desc: "„Живея, мечтая, обичам и се наслаждавам на живота.“ — Миглена Иванова."
+      }
+    ];
+
+    // ================= THREE.JS CORE SCENE =================
+    const wrap = document.getElementById("canvas-wrap");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x06070d);
+    scene.fog = new THREE.FogExp2(0x06070d, 0.0105);
+
+    const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 220);
+    camera.position.copy(ZONES[0].camPos);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: "high-performance",
+      preserveDrawingBuffer: true
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    wrap.appendChild(renderer.domElement);
+
+    // Global soft lighting
+    const hemi = new THREE.HemisphereLight(0xdbe8ff, 0x161224, 0.85);
+    scene.add(hemi);
+    const dirLight = new THREE.DirectionalLight(0xfff1d6, 0.85);
+    dirLight.position.set(14, 28, 18);
+    scene.add(dirLight);
+
+    // Subtle global obsidian ground plane
+    const groundGeo = new THREE.PlaneGeometry(240, 240);
+    const groundMat = new THREE.MeshStandardMaterial({
+      color: 0x090b15,
+      roughness: 0.28,
+      metalness: 0.65
+    });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = 0;
+    scene.add(ground);
+
+    
+    // Soft radial glowing orb sprite so every particle is a silky circular bokeh light (never square!)
+    function createGlowSprite() {
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext("2d");
+      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, "rgba(255,255,255,1)");
+      g.addColorStop(0.32, "rgba(255,255,255,0.72)");
+      g.addColorStop(0.68, "rgba(255,255,255,0.16)");
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+    const glowTex = createGlowSprite();
+
+    // ================= HELPER: CRISP 3D CYRILLIC TEXT PANELS =================
+    function createTextPanel({ kicker = "", title = "", body = "", accent = "#f0c97a", width = 5.4, height = 2.4, largeTitle = false }) {
+      const c = document.createElement("canvas");
+      c.width = 1024;
+      c.height = Math.round(1024 * (height / width));
+      const ctx = c.getContext("2d");
+
+      // Frosted obsidian glass card
+      const rad = 28;
+      ctx.fillStyle = "rgba(9, 11, 22, 0.84)";
+      ctx.beginPath();
+      ctx.roundRect(12, 12, c.width - 24, c.height - 24, rad);
+      ctx.fill();
+
+      // Luminous accent border
+      const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
+      grad.addColorStop(0, accent);
+      grad.addColorStop(0.5, "rgba(255,255,255,0.22)");
+      grad.addColorStop(1, accent);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // Subtle inner glow top bar
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = 0.75;
+      ctx.fillRect(c.width * 0.38, 34, c.width * 0.24, 3);
+      ctx.globalAlpha = 1;
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      let y = 78;
+      if (kicker) {
+        ctx.font = "600 24px Manrope, sans-serif";
+        ctx.fillStyle = accent;
+        ctx.fillText(kicker.toUpperCase(), c.width / 2, y);
+        y += 66;
+      }
+
+      if (title) {
+        ctx.font = (largeTitle ? "700 72px" : "600 50px") + ' "Cormorant Garamond", Georgia, serif';
+        ctx.fillStyle = "#faf6ee";
+        ctx.fillText(title, c.width / 2, y);
+        y += largeTitle ? 74 : 58;
+      }
+
+      if (body) {
+        ctx.font = "400 26px Manrope, sans-serif";
+        ctx.fillStyle = "rgba(247, 244, 238, 0.86)";
+        const words = body.split(" ");
+        const maxW = c.width - 120;
+        const lines = [];
+        let line = "";
+        for (const w of words) {
+          const test = line ? line + " " + w : w;
+          if (ctx.measureText(test).width > maxW) {
+            lines.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        lines.forEach((ln, idx) => {
+          ctx.fillText(ln, c.width / 2, y + idx * 38);
+        });
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
+      return mesh;
+    }
+
+    function createMiniPlaque(text, accentHex, width = 2.6) {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 96;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "rgba(9, 11, 22, 0.82)";
+      ctx.beginPath();
+      ctx.roundRect(6, 6, 500, 84, 18);
+      ctx.fill();
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.font = '600 32px "Cormorant Garamond", Georgia, serif';
+      ctx.fillStyle = "#faf6ee";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, 256, 48);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return new THREE.Mesh(
+        new THREE.PlaneGeometry(width, width * (96 / 512)),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide })
+      );
+    }
+
+    // ================= PATHWAYS CONNECTING ALL 5 ZONES =================
+    function buildPathway(from, to, colorHex) {
+      const dir = new THREE.Vector3().subVectors(to, from);
+      const len = dir.length();
+      const mid = new THREE.Vector3().addVectors(from, to).multiplyScalar(0.5);
+      const strip = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.15, Math.max(2, len - 12)),
+        new THREE.MeshBasicMaterial({
+          color: colorHex,
+          transparent: true,
+          opacity: 0.18,
+          side: THREE.DoubleSide
+        })
+      );
+      strip.rotation.x = -Math.PI / 2;
+      strip.position.set(mid.x, 0.03, mid.z);
+      strip.rotation.z = -Math.atan2(dir.x, dir.z);
+      scene.add(strip);
+    }
+    buildPathway(ZONES[0].center, ZONES[1].center, 0x38bdf8);
+    buildPathway(ZONES[0].center, ZONES[2].center, 0xf48fb1);
+    buildPathway(ZONES[0].center, ZONES[3].center, 0x818cf8);
+    buildPathway(ZONES[0].center, ZONES[4].center, 0xfb7185);
+
+    // ================= ZONE 1: ЗЛАТНИЯТ АТРИУМ (0, 0, 0) =================
+    const z1Light = new THREE.PointLight(0xf6c975, 42, 36, 1.5);
+    z1Light.position.set(0, 8.5, 2);
+    scene.add(z1Light);
+
+    // Golden concentric floor rings
+    [4.5, 7.6, 11.2].forEach((r, i) => {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(r - 0.06, r, 96),
+        new THREE.MeshBasicMaterial({ color: 0xf0c97a, transparent: true, opacity: 0.55 - i * 0.12, side: THREE.DoubleSide })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.02 + i * 0.005;
+      scene.add(ring);
+    });
+
+    // Sculpted floating golden chandelier torus
+    const atriumCrown = new THREE.Mesh(
+      new THREE.TorusGeometry(2.6, 0.05, 16, 96),
+      new THREE.MeshStandardMaterial({ color: 0xf5d08a, metalness: 0.92, roughness: 0.18, emissive: 0x7c5618, emissiveIntensity: 0.4 })
+    );
+    atriumCrown.position.set(0, 8.6, -2.8);
+    atriumCrown.rotation.x = Math.PI / 2.6;
+    scene.add(atriumCrown);
+
+    // Grand floating 3D title monolith
+    const atriumTitle = createTextPanel({
+      kicker: "Кипър · Море · Изящество",
+      title: "МИГЛЕНА ИВАНОВА",
+      body: "Морето, тишината и изкуството да живееш — разходи се свободно в петте 3D зони.",
+      accent: "#f0c97a",
+      width: 6.8,
+      height: 2.35,
+      largeTitle: true
+    });
+    atriumTitle.position.set(0, 6.25, -4.8);
+    scene.add(atriumTitle);
+
+    // Golden stardust vortex particles (Zone 1)
+    const vortexCount = 900;
+    const vortexPos = new Float32Array(vortexCount * 3);
+    const vortexData = [];
+    for (let i = 0; i < vortexCount; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const rad = 2.5 + Math.random() * 11.5;
+      const y = 0.3 + Math.random() * 10.5;
+      vortexPos[i * 3] = Math.cos(ang) * rad;
+      vortexPos[i * 3 + 1] = y;
+      vortexPos[i * 3 + 2] = Math.sin(ang) * rad;
+      vortexData.push({ ang, rad, speed: 0.12 + Math.random() * 0.22, yBase: y });
+    }
+    const vortexGeo = new THREE.BufferGeometry();
+    vortexGeo.setAttribute("position", new THREE.BufferAttribute(vortexPos, 3));
+    const vortexPts = new THREE.Points(
+      vortexGeo,
+      new THREE.PointsMaterial({ color: 0xf6d58b, map: glowTex, size: 0.28, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    scene.add(vortexPts);
+
+    // ================= ZONE 2: МОРСКИЯТ ХОРИЗОНТ (-30, 0, -24) =================
+    const z2 = ZONES[1].center;
+    const z2Light = new THREE.PointLight(0x38bdf8, 48, 38, 1.4);
+    z2Light.position.set(z2.x, 8.5, z2.z + 2);
+    scene.add(z2Light);
+
+    // Real-time animated bioluminescent wave ocean plane
+    const seaGeo = new THREE.PlaneGeometry(26, 26, 48, 48);
+    seaGeo.rotateX(-Math.PI / 2);
+    const seaOrigY = new Float32Array(seaGeo.attributes.position.count);
+    for (let i = 0; i < seaOrigY.length; i++) seaOrigY[i] = seaGeo.attributes.position.getY(i);
+    const seaMat = new THREE.MeshStandardMaterial({
+      color: 0x0a3d5c,
+      emissive: 0x0b6b8f,
+      emissiveIntensity: 0.45,
+      roughness: 0.18,
+      metalness: 0.72,
+      wireframe: false
+    });
+    const seaMesh = new THREE.Mesh(seaGeo, seaMat);
+    seaMesh.position.set(z2.x, 0.58, z2.z);
+    scene.add(seaMesh);
+
+    // Glowing aqua ring around sea sanctuary
+    const seaRim = new THREE.Mesh(
+      new THREE.RingGeometry(12.2, 12.5, 80),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+    );
+    seaRim.rotation.x = -Math.PI / 2;
+    seaRim.position.set(z2.x, 0.05, z2.z);
+    scene.add(seaRim);
+
+    // Rising bioluminescent bubbles
+    const bubbleCount = 260;
+    const bubblePos = new Float32Array(bubbleCount * 3);
+    for (let i = 0; i < bubbleCount; i++) {
+      bubblePos[i * 3] = z2.x + (Math.random() - 0.5) * 20;
+      bubblePos[i * 3 + 1] = 0.4 + Math.random() * 8.5;
+      bubblePos[i * 3 + 2] = z2.z + (Math.random() - 0.5) * 20;
+    }
+    const bubbleGeo = new THREE.BufferGeometry();
+    bubbleGeo.setAttribute("position", new THREE.BufferAttribute(bubblePos, 3));
+    const bubblePts = new THREE.Points(
+      bubbleGeo,
+      new THREE.PointsMaterial({ color: 0x7dd3fc, map: glowTex, size: 0.36, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    scene.add(bubblePts);
+
+    const seaPanel = createTextPanel({
+      kicker: "02 · Морският хоризонт",
+      title: "Кипър и тишината край брега",
+      body: "„Не бързам за никъде — просто съм тук, с морето и с хубавите неща.“",
+      accent: "#38bdf8",
+      width: 6.2,
+      height: 2.2
+    });
+    seaPanel.position.set(z2.x - 1.5, 6.35, z2.z - 5.2);
+    seaPanel.rotation.y = 0.38;
+    scene.add(seaPanel);
+
+    // ================= ZONE 3: ОГЛЕДАЛНАТА ГАЛЕРИЯ (30, 0, -24) =================
+    const z3 = ZONES[2].center;
+    const z3Light = new THREE.PointLight(0xf48fb1, 46, 38, 1.4);
+    z3Light.position.set(z3.x, 8.5, z3.z + 2);
+    scene.add(z3Light);
+
+    // 8 Architectural Rose-Gold Prism Pillars
+    const pillarMat = new THREE.MeshStandardMaterial({
+      color: 0x2b1824,
+      emissive: 0xd96b96,
+      emissiveIntensity: 0.32,
+      metalness: 0.85,
+      roughness: 0.2
+    });
+    const prismCrystals = [];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + 0.35;
+      const px = z3.x + Math.cos(a) * 10.5;
+      const pz = z3.z + Math.sin(a) * 10.5;
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 7.6, 6), pillarMat);
+      pillar.position.set(px, 3.8, pz);
+      scene.add(pillar);
+
+      const crystal = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.42, 0),
+        new THREE.MeshStandardMaterial({ color: 0xf9a8d4, emissive: 0xf472b6, emissiveIntensity: 0.65, metalness: 0.9, roughness: 0.1 })
+      );
+      crystal.position.set(px, 8.2, pz);
+      scene.add(crystal);
+      prismCrystals.push(crystal);
+    }
+
+    const z3Ring = new THREE.Mesh(
+      new THREE.RingGeometry(10.2, 10.6, 64),
+      new THREE.MeshBasicMaterial({ color: 0xf48fb1, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+    );
+    z3Ring.rotation.x = -Math.PI / 2;
+    z3Ring.position.set(z3.x, 0.03, z3.z);
+    scene.add(z3Ring);
+
+    const galleryPanel = createTextPanel({
+      kicker: "03 · Огледалната галерия",
+      title: "От модна писта до удоволствие",
+      body: "Опитът ѝ като професионален модел днес оживява с лекота — помага на бутици да представят колекции за приятелки и близки.",
+      accent: "#f48fb1",
+      width: 6.4,
+      height: 2.35
+    });
+    galleryPanel.position.set(z3.x + 1.5, 6.35, z3.z - 5.2);
+    galleryPanel.rotation.y = -0.38;
+    scene.add(galleryPanel);
+
+    // ================= ZONE 4: ЗВЕЗДНАТА ОРБИТА 2027 (0, 0, -56) =================
+    const z4 = ZONES[3].center;
+    const z4Light = new THREE.PointLight(0x818cf8, 52, 42, 1.35);
+    z4Light.position.set(z4.x, 9.5, z4.z + 3);
+    scene.add(z4Light);
+
+    // Celestial wireframe dome & golden orbital rings
+    const cosmosSphere = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(13.5, 2),
+      new THREE.MeshBasicMaterial({ color: 0x6366f1, wireframe: true, transparent: true, opacity: 0.14 })
+    );
+    cosmosSphere.position.set(z4.x, 6.2, z4.z);
+    scene.add(cosmosSphere);
+
+    const orbitRing1 = new THREE.Mesh(
+      new THREE.TorusGeometry(9.8, 0.045, 16, 120),
+      new THREE.MeshBasicMaterial({ color: 0xf0c97a, transparent: true, opacity: 0.65 })
+    );
+    orbitRing1.position.set(z4.x, 4.4, z4.z);
+    orbitRing1.rotation.set(Math.PI / 2.4, 0.25, 0);
+    scene.add(orbitRing1);
+
+    const orbitRing2 = new THREE.Mesh(
+      new THREE.TorusGeometry(7.2, 0.035, 16, 100),
+      new THREE.MeshBasicMaterial({ color: 0xa5b4fc, transparent: true, opacity: 0.55 })
+    );
+    orbitRing2.position.set(z4.x, 4.4, z4.z);
+    orbitRing2.rotation.set(Math.PI / 3.1, -0.5, 0.3);
+    scene.add(orbitRing2);
+
+    // 1,200 Cosmic Starfield around Zone 4 & sky dome
+    const starCount = 1200;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const r = 28 + Math.random() * 80;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.random() * Math.PI * 0.48;
+      starPos[i * 3] = Math.cos(theta) * Math.sin(phi) * r;
+      starPos[i * 3 + 1] = 8 + Math.cos(phi) * r * 0.65;
+      starPos[i * 3 + 2] = -18 + Math.sin(theta) * Math.sin(phi) * r;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    const starField = new THREE.Points(
+      starGeo,
+      new THREE.PointsMaterial({ color: 0xe0e7ff, map: glowTex, size: 0.45, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    scene.add(starField);
+
+    const orbitPanel = createTextPanel({
+      kicker: "04 · Звездната орбита 2027",
+      title: "Равновесие, пилатес и нови хоризонти",
+      body: "Посветена на физическото и душевното равновесие — пилатес, реформер, пътувания и нейният Орбитален календар 2027.",
+      accent: "#a5b4fc",
+      width: 6.6,
+      height: 2.35
+    });
+    orbitPanel.position.set(z4.x, 7.1, z4.z - 5.5);
+    scene.add(orbitPanel);
+
+    // ================= ZONE 5: ГРАДИНАТА НА СВЕТЛИНАТА (0, 0, 30) =================
+    const z5 = ZONES[4].center;
+    const z5Light = new THREE.PointLight(0xfb7185, 48, 38, 1.4);
+    z5Light.position.set(z5.x, 8.5, z5.z - 2);
+    scene.add(z5Light);
+
+    // Glowing Crimson & Amber Pavilion Halo Arches
+    [-3.5, 0, 3.5].forEach((offset, i) => {
+      const arch = new THREE.Mesh(
+        new THREE.TorusGeometry(8.5 - i * 0.6, 0.055, 16, 80, Math.PI),
+        new THREE.MeshBasicMaterial({ color: i === 1 ? 0xf59e0b : 0xfb7185, transparent: true, opacity: 0.55 })
+      );
+      arch.position.set(z5.x, 0.05, z5.z + offset * 1.4);
+      scene.add(arch);
+    });
+
+    // 550 Rising Crimson & Amber Ember Petals
+    const emberCount = 550;
+    const emberPos = new Float32Array(emberCount * 3);
+    for (let i = 0; i < emberCount; i++) {
+      emberPos[i * 3] = z5.x + (Math.random() - 0.5) * 20;
+      emberPos[i * 3 + 1] = 0.2 + Math.random() * 9.5;
+      emberPos[i * 3 + 2] = z5.z + (Math.random() - 0.5) * 18;
+    }
+    const emberGeo = new THREE.BufferGeometry();
+    emberGeo.setAttribute("position", new THREE.BufferAttribute(emberPos, 3));
+    const emberPts = new THREE.Points(
+      emberGeo,
+      new THREE.PointsMaterial({ color: 0xfca5a5, map: glowTex, size: 0.38, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    scene.add(emberPts);
+
+    const gardenPanel = createTextPanel({
+      kicker: "05 · Градината на светлината",
+      title: "Живея, мечтая, обичам",
+      body: "„Живея, мечтая, обичам и се наслаждавам на живота.“ — кликни върху всяка снимка или попитай BgGPT долу вдясно.",
+      accent: "#fb7185",
+      width: 6.5,
+      height: 2.35
+    });
+    gardenPanel.position.set(z5.x, 6.35, z5.z + 5.8);
+    gardenPanel.rotation.y = Math.PI;
+    scene.add(gardenPanel);
+
+    // ================= LOAD & MOUNT ALL 15 REAL PHOTOS WITH ZONE-SPECIFIC EFFECTS =================
+    const clickableMeshes = [];
+    const photoGroups = [];
+    const loaderFill = document.getElementById("loader-fill");
+    const loaderVeil = document.getElementById("loader");
+    let loadedCount = 0;
+
+    function markLoaded() {
+      loadedCount++;
+      const pct = Math.min(100, Math.round((loadedCount / PHOTOS.length) * 100));
+      if (loaderFill) loaderFill.style.width = pct + "%";
+      if (loadedCount >= PHOTOS.length) {
+        setTimeout(() => loaderVeil.classList.add("hidden"), 250);
+      }
+    }
+    // Safety auto-hide in case any image loads slowly
+    setTimeout(() => loaderVeil.classList.add("hidden"), 3500);
+
+    const texLoader = new THREE.TextureLoader();
+
+    // Exact curated 3D placements for all 15 photos (3 per zone)
+    const PLACEMENTS = [
+      // Zone 0 (Atrium) - welcoming golden semicircle
+      { pos: [0, 2.75, -3.5], rotY: 0 },
+      { pos: [-5.1, 2.7, -1.6], rotY: 0.44 },
+      { pos: [5.1, 2.7, -1.6], rotY: -0.44 },
+
+      // Zone 1 (Sea) - floating over glowing cyan waves
+      { pos: [z2.x - 4.6, 2.75, z2.z - 2.6], rotY: 0.56 },
+      { pos: [z2.x + 0.4, 2.85, z2.z - 4.2], rotY: 0.25 },
+      { pos: [z2.x - 6.6, 2.7, z2.z + 2.2], rotY: 0.92 },
+
+      // Zone 2 (Mirror Gallery) - rose-gold prism editorial hall
+      { pos: [z3.x + 4.6, 2.8, z3.z - 2.6], rotY: -0.56 },
+      { pos: [z3.x - 0.4, 2.85, z3.z - 4.2], rotY: -0.25 },
+      { pos: [z3.x + 6.6, 2.75, z3.z + 2.2], rotY: -0.92 },
+
+      // Zone 3 (Cosmic Orbit 2027) - celestial constellation trio
+      { pos: [z4.x, 3.3, z4.z - 3.6], rotY: 0 },
+      { pos: [z4.x - 5.4, 3.1, z4.z - 1.2], rotY: 0.48 },
+      { pos: [z4.x + 5.4, 3.1, z4.z - 1.2], rotY: -0.48 },
+
+      // Zone 4 (Garden of Light) - crimson & amber pavilion (facing toward origin)
+      { pos: [z5.x, 2.75, z5.z + 4.2], rotY: Math.PI },
+      { pos: [z5.x - 5.0, 2.7, z5.z + 2.2], rotY: Math.PI - 0.46 },
+      { pos: [z5.x + 5.0, 2.7, z5.z + 2.2], rotY: Math.PI + 0.46 }
+    ];
+
+    const orbitPhotoCenters = [];
+
+    PHOTOS.forEach((item, idx) => {
+      const z = ZONES[item.zone];
+      const pl = PLACEMENTS[idx];
+      const group = new THREE.Group();
+      group.position.set(pl.pos[0], pl.pos[1], pl.pos[2]);
+      group.rotation.y = pl.rotY;
+
+      const h = 3.55;
+      const w = Math.max(2.0, Math.min(3.3, h * item.aspect));
+
+      // Back bevel frame (customized per zone!)
+      const frameColor = item.zone === 1 ? 0x22d3ee : item.zone === 2 ? 0xf48fb1 : item.zone === 3 ? 0xa5b4fc : item.zone === 4 ? 0xfb7185 : 0xf0c97a;
+      const frameMat = new THREE.MeshStandardMaterial({
+        color: frameColor,
+        metalness: 0.85,
+        roughness: 0.22,
+        emissive: frameColor,
+        emissiveIntensity: 0.28
+      });
+      const outerFrame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.22, h + 0.22, 0.14), frameMat);
+      outerFrame.position.z = -0.06;
+      group.add(outerFrame);
+
+      // Zone 3 (Mirror Gallery) gets a floating rose-gold back-mirror halo!
+      if (item.zone === 2) {
+        const mirrorBack = new THREE.Mesh(
+          new THREE.PlaneGeometry(w + 0.65, h + 0.65),
+          new THREE.MeshBasicMaterial({ color: 0xf9a8d4, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+        );
+        mirrorBack.position.z = -0.22;
+        group.add(mirrorBack);
+      }
+
+      // Photo plane
+      const photoMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      texLoader.load(
+        item.file,
+        (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = 8;
+          photoMat.map = tex;
+          photoMat.needsUpdate = true;
+          markLoaded();
+        },
+        undefined,
+        () => markLoaded()
+      );
+
+      const photoMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), photoMat);
+      photoMesh.position.z = 0.03;
+      photoMesh.userData = { photoIndex: idx, frameMat, baseEmissive: 0.28 };
+      group.add(photoMesh);
+      clickableMeshes.push(photoMesh);
+
+      // Floating plaque beneath portrait
+      const plaque = createMiniPlaque(item.title, z.hex, Math.max(2.3, w));
+      plaque.position.set(0, -(h / 2) - 0.42, 0.04);
+      group.add(plaque);
+
+      scene.add(group);
+      photoGroups.push({
+        group,
+        zone: item.zone,
+        baseY: pl.pos[1],
+        baseRotY: pl.rotY,
+        phase: idx * 1.15
+      });
+
+      if (item.zone === 3) {
+        orbitPhotoCenters.push(new THREE.Vector3(pl.pos[0], pl.pos[1], pl.pos[2]));
+      }
+    });
+
+    // Luminous Constellation Lines linking Zone 4's portraits
+    if (orbitPhotoCenters.length === 3) {
+      const linePts = [orbitPhotoCenters[0], orbitPhotoCenters[1], orbitPhotoCenters[2], orbitPhotoCenters[0]];
+      const constLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(linePts),
+        new THREE.LineBasicMaterial({ color: 0xf0c97a, transparent: true, opacity: 0.65 })
+      );
+      scene.add(constLine);
+    }
+
+    // ================= NAVIGATION: WASD + DRAG LOOK + WHEEL GLIDE + SMOOTH ZONE FLIGHT =================
+    let yaw = 0;
+    let pitch = -0.02;
+    let targetYaw = 0;
+    let targetPitch = -0.02;
+
+    function syncAnglesFromLookAt(pos, target) {
+      const dir = new THREE.Vector3().subVectors(target, pos).normalize();
+      yaw = targetYaw = Math.atan2(-dir.x, -dir.z);
+      pitch = targetPitch = Math.asin(Math.max(-0.85, Math.min(0.85, dir.y)));
+    }
+    syncAnglesFromLookAt(ZONES[0].camPos, ZONES[0].lookAt);
+
+    const keys = {};
+    const velocity = new THREE.Vector3();
+    let isDragging = false;
+    let pointerDownPos = { x: 0, y: 0 };
+    let lastPointer = { x: 0, y: 0 };
+    let movedSinceDown = 0;
+
+    // Smooth cubic-bezier camera flight state
+    let flight = null;
+    let autoTour = false;
+    let autoTourZone = 0;
+    let autoTourTimer = 0;
+
+    function flyToZone(zoneIdx) {
+      const z = ZONES[zoneIdx];
+      if (!z) return;
+      const startPos = camera.position.clone();
+      const endPos = z.camPos.clone();
+      const midPos = startPos.clone().lerp(endPos, 0.5);
+      midPos.y += Math.min(6.5, startPos.distanceTo(endPos) * 0.14);
+
+      const dirEnd = new THREE.Vector3().subVectors(z.lookAt, endPos).normalize();
+      const endYaw = Math.atan2(-dirEnd.x, -dirEnd.z);
+      const endPitch = Math.asin(Math.max(-0.85, Math.min(0.85, dirEnd.y)));
+
+      // Shortest angular path for yaw
+      let deltaYaw = endYaw - yaw;
+      while (deltaYaw > Math.PI) deltaYaw -= Math.PI * 2;
+      while (deltaYaw < -Math.PI) deltaYaw += Math.PI * 2;
+
+      flight = {
+        t: 0,
+        duration: 1.85,
+        p0: startPos,
+        p1: midPos,
+        p2: endPos,
+        startYaw: yaw,
+        endYaw: yaw + deltaYaw,
+        startPitch: pitch,
+        endPitch: endPitch
+      };
+      setActiveZoneUI(zoneIdx);
+      playChime(440 + zoneIdx * 65);
+    }
+
+    let currentZoneIdx = 0;
+    const zoneLabelEl = document.getElementById("hud-zone-label");
+    const zoneBtns = [...document.querySelectorAll(".zone-btn")];
+
+    function setActiveZoneUI(idx) {
+      if (idx === currentZoneIdx && zoneLabelEl.textContent.includes(ZONES[idx].name)) return;
+      currentZoneIdx = idx;
+      const z = ZONES[idx];
+      zoneLabelEl.textContent = z.code + " · " + z.name;
+      zoneBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.zone) === idx));
+    }
+
+    zoneBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        autoTour = false;
+        updateTourBtn();
+        flyToZone(Number(btn.dataset.zone));
+      });
+    });
+
+    const tourBtn = document.getElementById("btn-tour");
+    function updateTourBtn() {
+      tourBtn.classList.toggle("on", autoTour);
+      tourBtn.textContent = autoTour ? "⏸ Пауза" : "▶ Авторазходка";
+    }
+    tourBtn.addEventListener("click", () => {
+      autoTour = !autoTour;
+      updateTourBtn();
+      if (autoTour) {
+        autoTourZone = (currentZoneIdx + 1) % ZONES.length;
+        autoTourTimer = 0;
+        flyToZone(autoTourZone);
+      }
+    });
+
+    // Keyboard controls
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeLightbox();
+        linksModal.classList.remove("open");
+        if (window.MiglenaBgGPT) window.MiglenaBgGPT.close();
+        return;
+      }
+      if (lightbox.classList.contains("open")) {
+        if (e.key === "ArrowLeft") showLightbox(activePhotoIdx - 1);
+        if (e.key === "ArrowRight") showLightbox(activePhotoIdx + 1);
+        return;
+      }
+      keys[e.code] = true;
+      if (["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
+        flight = null;
+        if (autoTour) { autoTour = false; updateTourBtn(); }
+      }
+    });
+    window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+    // Pointer / Touch drag to look + click to open photo
+    const raycaster = new THREE.Raycaster();
+    const mouseNdc = new THREE.Vector2();
+    const tooltip = document.getElementById("photo-tooltip");
+    let hoveredMesh = null;
+
+    wrap.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      isDragging = true;
+      movedSinceDown = 0;
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+      lastPointer = { x: e.clientX, y: e.clientY };
+      wrap.classList.add("dragging");
+      flight = null;
+      if (autoTour) { autoTour = false; updateTourBtn(); }
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      mouseNdc.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseNdc.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      if (isDragging) {
+        const dx = e.clientX - lastPointer.x;
+        const dy = e.clientY - lastPointer.y;
+        movedSinceDown += Math.hypot(dx, dy);
+        targetYaw += dx * 0.0042;
+        targetPitch = Math.max(-0.72, Math.min(0.68, targetPitch + dy * 0.0036));
+        lastPointer = { x: e.clientX, y: e.clientY };
+        tooltip.classList.remove("visible");
+        return;
+      }
+
+      // Hover raycast for 3D photo highlight
+      raycaster.setFromCamera(mouseNdc, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hoveredMesh && (!hits.length || hits[0].object !== hoveredMesh)) {
+        hoveredMesh.userData.frameMat.emissiveIntensity = hoveredMesh.userData.baseEmissive;
+        hoveredMesh = null;
+      }
+      if (hits.length) {
+        hoveredMesh = hits[0].object;
+        hoveredMesh.userData.frameMat.emissiveIntensity = 0.95;
+        wrap.classList.add("pointer");
+        const p = PHOTOS[hoveredMesh.userData.photoIndex];
+        tooltip.innerHTML = "<strong>" + p.title + "</strong> · кликни за кадър";
+        tooltip.style.left = e.clientX + "px";
+        tooltip.style.top = e.clientY + "px";
+        tooltip.classList.add("visible");
+      } else {
+        wrap.classList.remove("pointer");
+        tooltip.classList.remove("visible");
+      }
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      wrap.classList.remove("dragging");
+      if (movedSinceDown < 7) {
+        mouseNdc.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseNdc.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(mouseNdc, camera);
+        const hits = raycaster.intersectObjects(clickableMeshes, false);
+        if (hits.length) {
+          showLightbox(hits[0].object.userData.photoIndex);
+        }
+      }
+    });
+
+    // Wheel glides forward/backward along gaze (NO page scroll!)
+    wrap.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      flight = null;
+      if (autoTour) { autoTour = false; updateTourBtn(); }
+      const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+      const step = Math.max(-2.2, Math.min(2.2, -e.deltaY * 0.012));
+      camera.position.addScaledVector(forward, step);
+    }, { passive: false });
+
+    // ================= LIGHTBOX & LINKS MODAL =================
+    const lightbox = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lb-img");
+    const lbZone = document.getElementById("lb-zone");
+    const lbTitle = document.getElementById("lb-title");
+    const lbDesc = document.getElementById("lb-desc");
+    const lbCounter = document.getElementById("lb-counter");
+    let activePhotoIdx = 0;
+
+    function showLightbox(idx) {
+      activePhotoIdx = (idx + PHOTOS.length) % PHOTOS.length;
+      const p = PHOTOS[activePhotoIdx];
+      const z = ZONES[p.zone];
+      lbImg.src = p.file;
+      lbImg.alt = p.title + " — Миглена Иванова";
+      lbZone.textContent = z.code + " · " + z.name;
+      lbTitle.textContent = p.title;
+      lbDesc.textContent = p.desc;
+      lbCounter.textContent = (activePhotoIdx + 1) + " / " + PHOTOS.length;
+      lightbox.classList.add("open");
+      playChime(740);
+    }
+    function closeLightbox() { lightbox.classList.remove("open"); }
+
+    document.getElementById("lb-close").addEventListener("click", closeLightbox);
+    document.getElementById("lb-prev").addEventListener("click", () => showLightbox(activePhotoIdx - 1));
+    document.getElementById("lb-next").addEventListener("click", () => showLightbox(activePhotoIdx + 1));
+    lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+
+    const linksModal = document.getElementById("links-modal");
+    document.getElementById("open-links").addEventListener("click", () => linksModal.classList.add("open"));
+    document.getElementById("links-close").addEventListener("click", () => linksModal.classList.remove("open"));
+    linksModal.addEventListener("click", (e) => { if (e.target === linksModal) linksModal.classList.remove("open"); });
+
+    // ================= OPTIONAL WEBAUDIO AMBIENT SOUNDSCAPE (OFF BY DEFAULT) =================
+    let audioCtx = null;
+    let audioEnabled = false;
+    let masterGain = null;
+    const audioBtn = document.getElementById("btn-audio");
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      audioBtn.classList.toggle("on", audioEnabled);
+      audioBtn.textContent = audioEnabled ? "♪ Звук · Вкл." : "♪ Звук";
+      if (audioEnabled) {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.08;
+          masterGain.connect(audioCtx.destination);
+          // Warm harmonic pad (D minor 9th ambient chord)
+          [146.83, 220.0, 261.63, 329.63].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = i % 2 === 0 ? "sine" : "triangle";
+            osc.frequency.value = freq;
+            g.gain.value = 0.16 / (i + 1);
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start();
+          });
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        masterGain.gain.setTargetAtTime(0.075, audioCtx.currentTime, 0.4);
+      } else if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.3);
+      }
+    }
+    audioBtn.addEventListener("click", toggleAudio);
+
+    function playChime(freq) {
+      if (!audioEnabled || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.55);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.58);
+    }
+
+    // ================= INIT ISOLATED BgGPT BUBBLE =================
+    if (typeof window.initBgGptBubble === "function") {
+      window.initBgGptBubble({
+        getZoneName: () => ZONES[currentZoneIdx].name,
+        onChime: playChime,
+        onSceneHint: (s) => {
+          if (s && Number.isFinite(s.hue)) {
+            const c = new THREE.Color().setHSL((((s.hue % 360) + 360) % 360) / 360, 0.75, 0.62);
+            z1Light.color.lerp(c, 0.45);
+          }
+        }
+      });
+    }
+
+    // ================= ANIMATION LOOP =================
+    const clock = new THREE.Clock();
+    const euler = new THREE.Euler(0, 0, 0, "YXZ");
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      // 1) Camera flight OR free WASD exploration
+      if (flight) {
+        flight.t += dt / flight.duration;
+        const u = Math.min(1, flight.t);
+        const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        // Quadratic Bezier arc
+        const inv = 1 - ease;
+        camera.position.set(
+          inv * inv * flight.p0.x + 2 * inv * ease * flight.p1.x + ease * ease * flight.p2.x,
+          inv * inv * flight.p0.y + 2 * inv * ease * flight.p1.y + ease * ease * flight.p2.y,
+          inv * inv * flight.p0.z + 2 * inv * ease * flight.p1.z + ease * ease * flight.p2.z
+        );
+        yaw = targetYaw = flight.startYaw + (flight.endYaw - flight.startYaw) * ease;
+        pitch = targetPitch = flight.startPitch + (flight.endPitch - flight.startPitch) * ease;
+        if (u >= 1) flight = null;
+      } else {
+        yaw += (targetYaw - yaw) * Math.min(1, dt * 10);
+        pitch += (targetPitch - pitch) * Math.min(1, dt * 10);
+
+        const speed = 13.5;
+        const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+        const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+        const move = new THREE.Vector3();
+
+        if (keys["KeyW"] || keys["ArrowUp"]) move.add(forward);
+        if (keys["KeyS"] || keys["ArrowDown"]) move.sub(forward);
+        if (keys["KeyD"] || keys["ArrowRight"]) move.add(right);
+        if (keys["KeyA"] || keys["ArrowLeft"]) move.sub(right);
+
+        if (move.lengthSq() > 0) {
+          move.normalize().multiplyScalar(speed);
+          velocity.lerp(move, Math.min(1, dt * 7));
+        } else {
+          velocity.multiplyScalar(Math.max(0, 1 - dt * 6));
+        }
+        camera.position.addScaledVector(velocity, dt);
+        // Keep comfortable eye height & soft world bounds
+        camera.position.y += (3.0 - camera.position.y) * Math.min(1, dt * 3);
+        camera.position.x = Math.max(-52, Math.min(52, camera.position.x));
+        camera.position.z = Math.max(-74, Math.min(48, camera.position.z));
+
+        // Auto-tour progression
+        if (autoTour) {
+          autoTourTimer += dt;
+          targetYaw += Math.sin(t * 0.4) * 0.0018;
+          if (autoTourTimer > 5.5) {
+            autoTourTimer = 0;
+            autoTourZone = (autoTourZone + 1) % ZONES.length;
+            flyToZone(autoTourZone);
+          }
+        }
+      }
+
+      euler.set(pitch, yaw, 0, "YXZ");
+      camera.quaternion.setFromEuler(euler);
+
+      // Detect nearest zone for live HUD indicator
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i < ZONES.length; i++) {
+        const d = camera.position.distanceToSquared(ZONES[i].center);
+        if (d < bestDist) { bestDist = d; bestIdx = i; }
+      }
+      if (!flight) setActiveZoneUI(bestIdx);
+
+      // 2) Distinct Zone Visual Animations
+      // Zone 1: Golden stardust vortex + chandelier
+      atriumCrown.rotation.z = t * 0.25;
+      const vAttr = vortexGeo.attributes.position;
+      for (let i = 0; i < vortexCount; i++) {
+        const d = vortexData[i];
+        const a = d.ang + t * d.speed;
+        const y = ((d.yBase + t * 0.32) % 10.5) + 0.3;
+        vAttr.setXYZ(i, Math.cos(a) * d.rad, y, Math.sin(a) * d.rad);
+      }
+      vAttr.needsUpdate = true;
+
+      // Zone 2: Animated bioluminescent ocean waves + rising aqua bubbles
+      const sPos = seaGeo.attributes.position;
+      for (let i = 0; i < sPos.count; i++) {
+        const x = sPos.getX(i);
+        const z = sPos.getZ(i);
+        const wave = Math.sin(x * 0.45 + t * 1.6) * 0.22 + Math.cos(z * 0.42 + t * 1.3) * 0.18;
+        sPos.setY(i, seaOrigY[i] + wave);
+      }
+      sPos.needsUpdate = true;
+      seaGeo.computeVertexNormals();
+
+      const bAttr = bubbleGeo.attributes.position;
+      for (let i = 0; i < bubbleCount; i++) {
+        let by = bAttr.getY(i) + dt * 0.85;
+        if (by > 9.0) by = 0.4;
+        bAttr.setY(i, by);
+      }
+      bAttr.needsUpdate = true;
+
+      // Zone 3: Rotating rose-gold prism crystals
+      prismCrystals.forEach((c, idx) => {
+        c.rotation.y = t * 0.8 + idx;
+        c.position.y = 8.2 + Math.sin(t * 1.5 + idx) * 0.25;
+      });
+
+      // Zone 4: Cosmic celestial sphere + golden orbital rings
+      cosmosSphere.rotation.y = t * 0.06;
+      cosmosSphere.rotation.x = Math.sin(t * 0.05) * 0.1;
+      orbitRing1.rotation.z = t * 0.22;
+      orbitRing2.rotation.z = -t * 0.3;
+
+      // Zone 5: Rising crimson/amber ember-petals
+      const eAttr = emberGeo.attributes.position;
+      for (let i = 0; i < emberCount; i++) {
+        let ey = eAttr.getY(i) + dt * 0.95;
+        let ex = eAttr.getX(i) + Math.sin(t + i) * 0.008;
+        if (ey > 9.6) ey = 0.25;
+        eAttr.setXY(i, ex, ey);
+      }
+      eAttr.needsUpdate = true;
+
+      // Zone-specific photo motion effects!
+      photoGroups.forEach((pg) => {
+        if (pg.zone === 0) {
+          pg.group.position.y = pg.baseY + Math.sin(t * 1.1 + pg.phase) * 0.14;
+        } else if (pg.zone === 1) {
+          // Buoyancy bobbing & gentle sea-sway
+          pg.group.position.y = pg.baseY + Math.sin(t * 1.5 + pg.phase) * 0.24;
+          pg.group.rotation.z = Math.sin(t * 1.1 + pg.phase) * 0.045;
+        } else if (pg.zone === 2) {
+          // Editorial subtle hover-parallax tilt
+          pg.group.rotation.y = pg.baseRotY + Math.sin(t * 0.7 + pg.phase) * 0.08;
+          pg.group.position.y = pg.baseY + Math.cos(t * 0.9 + pg.phase) * 0.08;
+        } else if (pg.zone === 3) {
+          // Celestial weightless orbit float
+          pg.group.position.y = pg.baseY + Math.sin(t * 0.95 + pg.phase) * 0.32;
+          pg.group.rotation.x = Math.cos(t * 0.7 + pg.phase) * 0.04;
+        } else if (pg.zone === 4) {
+          // Warm lantern hover
+          pg.group.position.y = pg.baseY + Math.sin(t * 1.0 + pg.phase) * 0.15;
+        }
+      });
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Expose helper for clean testing/inspection
+    window.MiglenaWorld = { flyToZone, showLightbox, closeLightbox, ZONES, PHOTOS };
+  </script>
+</body>
+</html>
